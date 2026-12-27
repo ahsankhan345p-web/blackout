@@ -1,179 +1,50 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BLACKOUT: Last Signal</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLACKOUT 2.0 — The Last Signal</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05090d;color:#e8f1f5;font-family:system-ui,Segoe UI,Arial}
-#game{display:block;width:100vw;height:100vh;background:#080d12;cursor:crosshair}
-#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 4px #000}
-.panel{background:#08131dcc;border:1px solid #6c879477;padding:12px 16px;border-radius:8px;backdrop-filter:blur(5px)}
-#top{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-#mission{max-width:360px}#stats{text-align:right;min-width:150px}
-#prompt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px;color:#dff}
-#bottom{position:absolute;bottom:18px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:end}
-#toast{position:absolute;top:24%;left:50%;transform:translateX(-50%);font-weight:700;color:#b9f4ff;font-size:18px;text-align:center;max-width:80%;opacity:0;transition:opacity .25s}
-#overlay{position:fixed;inset:0;background:radial-gradient(ellipse at center,#142b35dd,#020609f5);display:flex;align-items:center;justify-content:center;padding:20px}
-.card{max-width:650px;width:100%;padding:30px;background:#09151dee;border:1px solid #6b9eaa88;border-radius:14px;box-shadow:0 20px 80px #000}
-h1{font-size:clamp(32px,7vw,58px);line-height:1;margin:0 0 10px;letter-spacing:3px;color:#d9f8ff}
-.kicker{color:#78d8e8;letter-spacing:3px;font-size:12px;font-weight:800}
-p{line-height:1.55;color:#c3d3d9}.btn{border:0;border-radius:6px;background:#7be1ef;color:#041014;font-weight:900;padding:13px 22px;font-size:15px;cursor:pointer}
-.small{font-size:12px;color:#9bb2bb}.key{display:inline-block;border:1px solid #718b94;border-radius:4px;padding:2px 6px;margin:0 2px;color:#e7fbff}
-#cross{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);opacity:.8}
-#cross:before,#cross:after{content:"";position:absolute;background:#dff;box-shadow:0 0 4px #4ff}
-#cross:before{width:2px;height:18px;left:8px}#cross:after{height:2px;width:18px;top:8px}
-@media(max-width:600px){#top{font-size:12px}#mission{max-width:58%}.panel{padding:8px 10px}#bottom{font-size:12px}}
-</style>
-</head>
+:root{--cyan:#8cecff;--gold:#f5c66a;--red:#ff5c58}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03070b;color:#eaf7fb;font-family:Inter,system-ui,Segoe UI,Arial}canvas{display:block;width:100vw;height:100vh;cursor:crosshair}#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 8px #000}#top{position:absolute;top:20px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.glass{background:linear-gradient(135deg,#081722dd,#071018bb);border:1px solid #9bd8e533;box-shadow:0 12px 40px #0008,inset 0 1px #ffffff12;backdrop-filter:blur(12px);border-radius:9px;padding:13px 17px}.eyebrow{font-size:10px;letter-spacing:3px;color:var(--cyan);font-weight:900}.objective{font-size:14px;font-weight:750;margin-top:5px}.sub{font-size:10px;color:#9db3bf;margin-top:4px;letter-spacing:.6px}#mission{width:min(360px,54vw)}#stats{display:flex;gap:22px;text-align:right;font-size:11px;letter-spacing:1px}#stats b{font-size:19px;display:block;color:#f4fbff;margin-top:3px}#bottom{position:absolute;bottom:18px;left:22px;right:22px;display:flex;align-items:end;justify-content:space-between}.meter{width:130px;height:5px;background:#ffffff24;border-radius:9px;margin-top:7px;overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,#6ad9e9,#d9fbff);width:100%}.reticle{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);opacity:.85}.reticle:before,.reticle:after{content:"";position:absolute;background:#d9fbff;box-shadow:0 0 8px #7beaff}.reticle:before{width:1px;height:22px;left:10px}.reticle:after{height:1px;width:22px;top:10px}#toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:3px;font-weight:900;color:var(--cyan);opacity:0;transition:opacity .25s;text-align:center}#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 55% 48%,#152c36b8,#020609f5 70%);z-index:5}.card{width:min(680px,94vw);padding:clamp(24px,5vw,48px);border:1px solid #9de7f044;border-radius:14px;background:linear-gradient(145deg,#0a1b27f5,#050b11f5);box-shadow:0 30px 100px #000c,inset 0 1px #ffffff14;position:relative;overflow:hidden}.card:after{content:"";position:absolute;right:-100px;top:-140px;width:300px;height:300px;border:1px solid #7beaff22;border-radius:50%;box-shadow:0 0 0 35px #7beaff08,0 0 0 70px #7beaff05;pointer-events:none}h1{font-size:clamp(42px,8vw,76px);line-height:.91;letter-spacing:-3px;margin:18px 0 14px;font-weight:950}h1 span{color:var(--cyan)}p{color:#b4c8d0;line-height:1.65;font-size:14px;max-width:550px}.line{height:1px;background:linear-gradient(90deg,#8cecff66,transparent);margin:22px 0}.btn{border:1px solid #d5faff;background:linear-gradient(110deg,#c7f8ff,#62cbdc);color:#041015;padding:14px 24px;border-radius:4px;font-weight:950;letter-spacing:2px;cursor:pointer;box-shadow:0 7px 28px #51cde433}.btn:hover{filter:brightness(1.13);transform:translateY(-1px)}.hint{font-size:10px;color:#8299a4;letter-spacing:1px}.tag{display:inline-block;color:var(--gold);border:1px solid #f5c66a55;padding:5px 8px;font-size:9px;letter-spacing:2px;margin-right:8px}.hidden{display:none!important}#objectiveMark{color:var(--gold)}#damage{position:fixed;inset:0;pointer-events:none;background:radial-gradient(transparent 40%,#b10e0e88);opacity:0;transition:opacity .15s}#mobile{display:none}@media(max-width:700px){#top{top:10px;left:10px;right:10px}#bottom{left:10px;right:10px;bottom:10px}.glass{padding:9px 11px}#stats{gap:10px}#stats b{font-size:15px}.sub{font-size:9px}#mobile{display:block;position:absolute;bottom:100px;left:18px;color:#ffffff66;font-size:10px;letter-spacing:1px}}
+</style></head>
 <body>
-<canvas id="game"></canvas>
-<div id="hud">
- <div id="top">
-  <div id="mission" class="panel"><div class="kicker">MISSION 01 / NIGHTFALL</div><strong id="objective">Reach the relay station</strong><div class="small" id="chapter">Sector 7 · Blackridge Outpost</div></div>
-  <div id="stats" class="panel"><div>HEALTH <b id="health">100</b></div><div>AMMO <b id="ammo">18</b> / ∞</div><div class="small">HOSTILES <b id="enemies">3</b></div></div>
- </div>
- <div id="cross"></div><div id="toast"></div>
- <div id="bottom"><div class="panel">WASD move · Mouse aim · Click fire<br><span class="small">E interact · R reload · Esc pause</span></div><div class="panel">BLACKOUT <b id="score">0</b></div></div>
-</div>
-<div id="overlay">
- <div class="card" id="intro">
-  <div class="kicker">A SHORT FPS STORY EXPERIENCE</div>
-  <h1>BLACKOUT:<br>LAST SIGNAL</h1>
-  <p>At 02:13, Blackridge Outpost went silent. Your squad was sent to restore the emergency relay. The last transmission contained just four words: <em>“They are already inside.”</em></p>
-  <p><b>Objective:</b> Fight through the outpost, activate the relay, and uncover what happened to the missing team.</p>
-  <p class="small">Desktop recommended. Click start, then click inside the game to lock your mouse. This is a compact arcade-style browser demo.</p>
-  <button class="btn" id="start">DEPLOY</button>
-  <p class="small">Controls: WASD · Mouse · Left click · E · R</p>
- </div>
-</div>
+<canvas id="game"></canvas><div id="damage"></div>
+<div id="hud"><div id="top"><div id="mission" class="glass"><div class="eyebrow">OPERATION NIGHTFALL · <span id="chapter">SECTOR 07</span></div><div class="objective" id="objective">Locate the emergency relay</div><div class="sub" id="missionSub">BLACKRIDGE OUTPOST · 02:13 LOCAL</div></div><div id="stats" class="glass"><div>VITALS<b id="hp">100</b><div class="meter"><i id="hpbar"></i></div></div><div>MAG<b id="ammo">24 / 96</b></div><div>THREATS<b id="threats">04</b></div></div></div><div class="reticle"></div><div id="toast"></div><div id="bottom"><div class="glass"><div class="eyebrow">FIELD COMMS</div><div class="sub">WASD MOVE · MOUSE AIM · CLICK FIRE</div><div class="sub">E INTERACT · R RELOAD · SHIFT SPRINT · ESC PAUSE</div></div><div class="glass" style="text-align:right"><div class="eyebrow">BLACKRIDGE // USMC</div><div style="font-size:13px;font-weight:900;letter-spacing:2px">M4A1 <span style="color:var(--cyan)">—</span> <span id="score">0000</span></div></div></div><div id="mobile">BEST EXPERIENCE: DESKTOP + HEADPHONES</div></div>
+<div id="overlay"><div class="card" id="intro"><div class="eyebrow">SINGLE PLAYER CAMPAIGN · CHAPTER 01</div><h1>BLACKOUT<br><span>2.0</span></h1><div class="tag">TACTICAL FPS</div><div class="tag">STORY CAMPAIGN</div><p>02:13 — Blackridge Outpost has gone dark. Your fireteam is missing, the perimeter is compromised, and an emergency transmission is looping from somewhere inside the facility.</p><p><b style="color:#eefaff">“Viper Actual, if you can hear me… do not let them reach the relay.”</b></p><div class="line"></div><button class="btn" id="start">▶ &nbsp; DEPLOY</button><p class="hint">WASD to move · Mouse to look · Left click to fire · E to interact<br>Headphones recommended. Find the relay. Survive the night.</p></div><div class="card hidden" id="brief"><div class="eyebrow">INCOMING TRANSMISSION · ENCRYPTED</div><h1 style="font-size:clamp(30px,5vw,48px)">THE LAST<br><span>SIGNAL</span></h1><p id="briefText">Your squad leader's voice crackles through the radio…</p><div class="line"></div><button class="btn" id="continue">ACKNOWLEDGE</button></div><div class="card hidden" id="end"><div class="eyebrow" id="endKicker">MISSION REPORT</div><h1 id="endTitle">MISSION<br><span>COMPLETE</span></h1><p id="endText"></p><div class="line"></div><button class="btn" id="again">↻ &nbsp; REDEPLOY</button><p class="hint">BLACKRIDGE OUTPOST · OPERATION NIGHTFALL</p></div></div>
 <script>
-(()=>{
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const $=id=>document.getElementById(id);
-let W=innerWidth,H=innerHeight,started=false,paused=false,won=false,dead=false;
-function resize(){W=innerWidth;H=innerHeight;canvas.width=W*devicePixelRatio;canvas.height=H*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
-addEventListener('resize',resize);resize();
+(()=>{'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
+let W=innerWidth,H=innerHeight,dpr=1,started=false,paused=true,dead=false,won=false,phase=0,score=0,toastT=0,flash=0,damage=0,shake=0,last=0,keys={},zbuf=[],particles=[],shells=[],time=0;
 const map=[
-"1111111111111111",
-"1000000000000001",
-"1011100111011001",
-"1000100000010001",
-"1100101110010101",
-"1000001000000001",
-"1011001001110101",
-"1000000001000001",
-"1011110101011101",
-"1000010000000001",
-"1000011110100001",
-"1000000000000001",
-"1111111111111111"
-];
-const tile=3.2;
-let player={x:1.7,y:1.7,a:0,hp:100,ammo:18,reload:0,hit:0};
-let enemies=[
-{x:8.5,y:3.5,hp:2,alive:true,fire:1.8},
-{x:12.5,y:7.5,hp:2,alive:true,fire:2.4},
-{x:6.5,y:10.5,hp:2,alive:true,fire:3.2}
-];
-let relay={x:14.1,y:1.8,active:false},keys={},zbuf=[],toastTimer=0,score=0,shotFlash=0,storyStep=0;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function wall(x,y){let mx=Math.floor(x),my=Math.floor(y);return !map[my]||map[my][mx]!=='0'}
-function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
-function say(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=2.3}
-function updateHud(){
- $('health').textContent=Math.max(0,Math.ceil(player.hp));$('ammo').textContent=player.ammo;
- $('enemies').textContent=enemies.filter(e=>e.alive).length;$('score').textContent=score;
- $('objective').textContent=relay.active?'Extract to the marked relay':'Reach the relay station';
+'11111111111111111111','10000000000000000001','10111001110110001101','10001000000100000001','11001011100101011001','10000010000000000001','10110010011101010101','10000000010000000001','10111101010111011101','10000100000000000001','10000111101000001101','10000000000000000001','10110111001110110001','10000000000000000001','11111111111111111111'];
+const MW=20,MH=15,FOV=Math.PI*.39,cell=1;
+let player,enemies,relay,exitDoor,ammo,reserve;
+function resize(){dpr=Math.min(devicePixelRatio||1,1.6);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),angleDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+function wall(x,y){let a=map[Math.floor(y)];return !a||a[Math.floor(x)]!=='0'}
+function clearRay(x1,y1,x2,y2){let d=Math.hypot(x2-x1,y2-y1),n=Math.ceil(d*8);for(let i=1;i<n;i++){let t=i/n;if(wall(x1+(x2-x1)*t,y1+(y2-y1)*t))return false}return true}
+function reset(){player={x:1.7,y:1.7,a:.08,hp:100,bob:0,hit:0,recoil:0};ammo=24;reserve=96;score=0;phase=0;dead=false;won=false;time=0;relay={x:17.5,y:1.7,active:false};exitDoor={x:17.5,y:13.2};enemies=[spawn(8.5,3.5),spawn(14.5,5.5),spawn(6.5,10.5),spawn(15.5,11.5)];particles=[];updateHUD();$('objective').textContent='Reach the emergency relay';$('chapter').textContent='SECTOR 07';$('missionSub').textContent='BLACKRIDGE OUTPOST · 02:13 LOCAL'}
+function spawn(x,y){return{x,y,hp:3,alive:true,fire:1.2+Math.random()*2,alert:false,walk:Math.random()*6,hit:0}}
+function updateHUD(){$('hp').textContent=Math.max(0,Math.ceil(player.hp));$('hpbar').style.width=clamp(player.hp,0,100)+'%';$('ammo').textContent=ammo+' / '+reserve;$('threats').textContent=String(enemies.filter(e=>e.alive).length).padStart(2,'0');$('score').textContent=String(score).padStart(4,'0')}
+function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastT=2.2}
+function showCard(id){$('overlay').classList.remove('hidden');for(let x of ['intro','brief','end'])$(x).classList.toggle('hidden',x!==id);paused=true;document.exitPointerLock?.()}
+function hideCards(){$('overlay').classList.add('hidden');paused=false;canvas.requestPointerLock?.()}
+function begin(){reset();started=true;showCard('brief');$('briefText').innerHTML='<b style="color:#eafaff">COMMAND:</b> “Viper, you are the only friendly signal on our board. Get to the relay terminal. We need that uplink online before the perimeter fails.”<br><br><b style="color:#eafaff">VIPER:</b> “Copy. Moving.”'}
+$('start').onclick=begin;$('continue').onclick=()=>{hideCards();toast('OBJECTIVE UPDATED // FIND THE RELAY')};$('again').onclick=()=>{reset();begin()};
+function fire(){if(!started||paused||dead||won)return;if(ammo<=0){toast('MAGAZINE EMPTY · PRESS R');return}ammo--;player.recoil=1;flash=.12;shake=2;let target=null,best=99;for(let e of enemies){if(!e.alive)continue;let d=dist(player,e),a=Math.abs(angleDiff(Math.atan2(e.y-player.y,e.x-player.x),player.a));if(a<.105&&d<best&&clearRay(player.x,player.y,e.x,e.y)){target=e;best=d}}if(target){target.hp--;target.hit=.18;target.alert=true;score+=target.hp<=0?250:50;if(target.hp<=0){target.alive=false;burst(target.x,target.y,'#ffb16b',18);toast('HOSTILE DOWN // +250')}else{burst(target.x,target.y,'#ff6262',5);toast('TARGET HIT')}}else{let a=player.a+(Math.random()-.5)*.08;for(let i=0;i<4;i++)particles.push({x:player.x+Math.cos(a)*.5,y:player.y+Math.sin(a)*.5,vx:Math.cos(a)*3,vy:Math.sin(a)*3,life:.15,color:'#f6d28a'})}updateHUD();if(phase===0&&enemies.every(e=>!e.alive)){phase=1;$('objective').textContent='Activate the emergency relay';$('chapter').textContent='RELAY CONTROL';toast('AREA SECURE // RELAY ACCESS GRANTED')}}
+function burst(x,y,color,n){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=.4+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.25+Math.random()*.55,color})}}
+function reload(){if(ammo===24||reserve<=0||paused)return;let n=Math.min(24-ammo,reserve);reserve-=n;ammo+=n;toast('RELOADED');updateHUD()}
+function interact(){if(paused||!started)return;if(phase===1&&dist(player,relay)<1.7){phase=2;relay.active=true;$('objective').textContent='Reach the extraction gate';$('chapter').textContent='EXTRACTION';$('missionSub').textContent='UPLINK RESTORED · FRIENDLY SIGNAL DETECTED';toast('RELAY ONLINE // EXTRACTION ROUTE OPEN');burst(relay.x,relay.y,'#7beaff',50);$('briefText').innerHTML='<b style="color:#eafaff">UNKNOWN VOICE:</b> “Viper… you got the signal through. Listen carefully. We were not attacked by hostiles. The team… they changed.”<br><br><b style="color:#eafaff">COMMAND:</b> “Viper, fall back to the east gate. We are reading movement all around you.”';showCard('brief');$('brief').querySelector('.eyebrow').textContent='SIGNAL OVERRIDE · SOURCE UNKNOWN';$('brief').querySelector('h1').innerHTML='NO ONE<br><span>LEFT BEHIND</span>'}else if(phase===2&&dist(player,exitDoor)<1.8){won=true;showEnd(true)}else if(phase===0)toast('CLEAR THE HOSTILES FIRST');else toast('MOVE CLOSER TO THE MARKER')}
+function showEnd(success){paused=true;document.exitPointerLock?.();$('overlay').classList.remove('hidden');$('intro').classList.add('hidden');$('brief').classList.add('hidden');$('end').classList.remove('hidden');$('endKicker').textContent=success?'OPERATION NIGHTFALL · DEBRIEF':'KIA · SIGNAL LOST';$('endTitle').innerHTML=success?'MISSION<br><span>COMPLETE</span>':'MISSION<br><span>FAILED</span>';$('endText').textContent=success?'The relay is live. A friendly extraction signal answers your call… then a second voice cuts in over the channel. “Viper, this is your squad. We are at the gate.” Your radio goes silent. Score: '+score+'.':'Blackridge has gone dark again. The last signal was yours. Score: '+score+'.'}
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR')reload();if(e.code==='KeyE')interact();if(e.code==='Escape'&&started&&!won&&!dead){if(!paused){paused=true;document.exitPointerLock?.();toast('PAUSED · PRESS ESC TO RESUME')}else if(!$('overlay').classList.contains('hidden')){}else{paused=false;canvas.requestPointerLock?.()}}});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('mousedown',e=>{if(e.button===0){if(!paused)fire();else if(started&&$('overlay').classList.contains('hidden')){paused=false;canvas.requestPointerLock?.()}}});document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas&&!paused){player.a+=e.movementX*.0022}});canvas.addEventListener('click',()=>{if(started&&!paused&&document.pointerLockElement!==canvas)canvas.requestPointerLock?.()});
+function cast(a){let sin=Math.sin(a),cos=Math.cos(a),d=0,hitX=0,hitY=0,side=0;while(d<24){d+=.025;let x=player.x+cos*d,y=player.y+sin*d;if(wall(x,y)){hitX=x;hitY=y;let fx=x-Math.floor(x),fy=y-Math.floor(y);side=Math.min(fx,1-fx)<Math.min(fy,1-fy)?0:1;break}}return{d,hitX,hitY,side}}
+function drawWorld(){let sky=ctx.createLinearGradient(0,0,0,H*.55);sky.addColorStop(0,'#03070d');sky.addColorStop(.7,'#1a2b34');sky.addColorStop(1,'#526068');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H*.52);let floor=ctx.createLinearGradient(0,H*.48,0,H);floor.addColorStop(0,'#263238');floor.addColorStop(1,'#05090c');ctx.fillStyle=floor;ctx.fillRect(0,H*.48,W,H*.52);let horizon=H*.5+Math.sin(time*1.2)*1.5;zbuf=[];let cols=Math.ceil(W/2);for(let i=0;i<cols;i++){let x=i*2,a=player.a+(x/W-.5)*FOV,r=cast(a),correct=r.d*Math.cos(a-player.a);zbuf[i]=correct;let wh=Math.min(H*2,H/(correct*.78)),top=horizon-wh/2;let tx=(r.side===0?r.hitY:r.hitX)*8%1;let shade=clamp(1-correct/15,.13,.9)*(r.side===0?.82:1);let c=Math.floor(75*shade),g=Math.floor(104*shade),b=Math.floor(115*shade);ctx.fillStyle='rgb('+c+','+g+','+b+')';ctx.fillRect(x,top,2,wh);ctx.fillStyle='rgba(190,225,232,'+(shade*.12)+')';for(let yy=top+8;yy<top+wh;yy+=34)ctx.fillRect(x,yy,2,1);ctx.fillStyle='rgba(0,0,0,'+clamp(correct/18,.05,.6)+')';ctx.fillRect(x,top,2,wh);if(tx<.035||tx>.965){ctx.fillStyle='rgba(130,190,200,.15)';ctx.fillRect(x,top,2,wh)}}
 }
-function cast(angle){
- let sin=Math.sin(angle),cos=Math.cos(angle),d=0,hitX=0,hitY=0;
- while(d<24){d+=.025;hitX=player.x+cos*d;hitY=player.y+sin*d;if(wall(hitX,hitY))break}
- return {d,side:Math.abs(Math.floor(hitX*tile)%2),x:hitX,y:hitY};
-}
-function render(){
- ctx.fillStyle='#111d24';ctx.fillRect(0,0,W,H/2);
- let sky=ctx.createLinearGradient(0,0,0,H/2);sky.addColorStop(0,'#081018');sky.addColorStop(1,'#243640');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H/2);
- let floor=ctx.createLinearGradient(0,H/2,0,H);floor.addColorStop(0,'#202b2d');floor.addColorStop(1,'#080c0d');ctx.fillStyle=floor;ctx.fillRect(0,H/2,W,H/2);
- let fov=Math.PI/2.8;
- for(let x=0;x<W;x+=2){
-  let a=player.a+(x/W-.5)*fov,r=cast(a),corrected=r.d*Math.cos(a-player.a),height=Math.min(H*1.5,H/(corrected*.72));
-  let shade=clamp(210-corrected*18,35,190);if(r.side)shade*=.78;
-  ctx.fillStyle=`rgb(${shade*.57},${shade*.72},${shade*.78})`;ctx.fillRect(x,(H-height)/2,2.2,height);
-  zbuf[Math.floor(x/2)]=corrected;
- }
- let sprites=enemies.filter(e=>e.alive).map(e=>({x:e.x,y:e.y,type:'enemy',obj:e}));
- sprites.push({x:relay.x,y:relay.y,type:'relay',obj:relay});
- sprites.sort((a,b)=>dist(player,b)-dist(player,a));
- for(let s of sprites){
-  let dx=s.x-player.x,dy=s.y-player.y,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;
-  while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;
-  if(Math.abs(ang)>fov*.65)continue;
-  let sx=W/2+Math.tan(ang)/Math.tan(fov/2)*W/2,sz=H/(d*.85),idx=Math.floor(sx/2);
-  if(d>(zbuf[idx]||99))continue;
-  if(s.type==='enemy'){
-   ctx.fillStyle='#18252a';ctx.fillRect(sx-sz*.18,H/2-sz*.12,sz*.36,sz*.7);
-   ctx.fillStyle='#8e342e';ctx.fillRect(sx-sz*.13,H/2-sz*.1,sz*.26,sz*.28);
-   ctx.fillStyle='#d9b99b';ctx.fillRect(sx-sz*.1,H/2-sz*.28,sz*.2,sz*.2);
-   ctx.fillStyle='#ff4b3d';ctx.fillRect(sx-sz*.08,H/2-sz*.22,sz*.035,sz*.025);ctx.fillRect(sx+sz*.045,H/2-sz*.22,sz*.035,sz*.025);
-  }else{
-   ctx.fillStyle=relay.active?'#8dffca':'#3db7d0';ctx.shadowBlur=18;ctx.shadowColor=ctx.fillStyle;
-   ctx.fillRect(sx-sz*.12,H/2-sz*.55,sz*.24,sz*.9);ctx.fillStyle='#d9ffff';ctx.fillRect(sx-sz*.04,H/2-sz*.45,sz*.08,sz*.7);ctx.shadowBlur=0;
-  }
- }
- let bob=(keys.w||keys.s||keys.a||keys.d)?Math.sin(Date.now()/90)*5:0;
- ctx.fillStyle='#10191d';ctx.beginPath();ctx.moveTo(W*.39,H);ctx.lineTo(W*.43,H*.79+bob);ctx.lineTo(W*.57,H*.79+bob);ctx.lineTo(W*.62,H);ctx.fill();
- ctx.fillStyle='#40545b';ctx.fillRect(W*.475,H*.77+bob,W*.05,H*.19);
- if(shotFlash>0){ctx.fillStyle='#fff4b0';ctx.beginPath();ctx.arc(W/2,H*.72,18+Math.random()*12,0,Math.PI*2);ctx.fill();shotFlash-=.08}
- if(player.hit>0){ctx.fillStyle=`rgba(180,0,0,${player.hit*.22})`;ctx.fillRect(0,0,W,H);player.hit-=.025}
-}
-function move(dt){
- let speed=2.8*dt,fx=Math.cos(player.a),fy=Math.sin(player.a),sx=Math.cos(player.a+Math.PI/2),sy=Math.sin(player.a+Math.PI/2);
- let mx=0,my=0;if(keys.w){mx+=fx;my+=fy}if(keys.s){mx-=fx;my-=fy}if(keys.a){mx-=sx;my-=sy}if(keys.d){mx+=sx;my+=sy}
- let l=Math.hypot(mx,my)||1;mx=mx/l*speed;my=my/l*speed;
- if(!wall(player.x+mx,player.y))player.x+=mx;if(!wall(player.x,player.y+my))player.y+=my;
- if(player.reload>0){player.reload-=dt;if(player.reload<=0){player.ammo=18;say('Magazine reloaded')}}
- enemies.forEach(e=>{
-  if(!e.alive)return;e.fire-=dt;
-  let d=dist(player,e);
-  if(d<7&&e.fire<=0){if(Math.random()<.7){player.hp-=8;player.hit=1;say('Incoming fire!')}e.fire=2.1+Math.random()*1.4}
- });
- if(player.hp<=0){dead=true;endScreen('SIGNAL LOST','Your mission ends in the dark. The outpost remains silent.')}
- if(!relay.active&&dist(player,relay)<1.25){say('Press E to activate the emergency relay');}
- if(relay.active&&dist(player,{x:1.7,y:1.7})<1.3){won=true;endScreen('MISSION COMPLETE','The relay is live. A reply crackles through: “We heard you. Do not trust the extraction team.”')}
- updateHud();
-}
-function shoot(){
- if(!started||paused||dead||won)return;
- if(player.reload>0)return;
- if(player.ammo<=0){say('Out of ammo — press R');return}
- player.ammo--;shotFlash=1;
- let target=null,best=.16;
- for(let e of enemies){if(!e.alive)continue;let dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx)-player.a;while(a>Math.PI)a-=Math.PI*2;while(a< -Math.PI)a+=Math.PI*2;
- if(Math.abs(a)<best&&d<9&&cast(player.a).d>d-.25){best=Math.abs(a);target=e}}
- if(target){target.hp--;say('Target hit');if(target.hp<=0){target.alive=false;score+=100;say('Hostile neutralized')}}
- updateHud();
-}
-function interact(){
- if(!started||paused)return;
- if(!relay.active&&dist(player,relay)<1.6){relay.active=true;storyStep=1;score+=250;say('RELAY ONLINE — Return to the insertion point');$('chapter').textContent='Transmission recovered · Extraction route unlocked';updateHud()}
- else if(relay.active&&dist(player,{x:1.7,y:1.7})<1.6){won=true;endScreen('MISSION COMPLETE','The relay is live. A reply crackles through: “We heard you. Do not trust the extraction team.”')}
-}
-function endScreen(title,desc){
- paused=true;document.exitPointerLock?.();$('overlay').style.display='flex';
- $('overlay').innerHTML=`<div class="card"><div class="kicker">BLACKRIDGE OUTPOST / AFTER ACTION</div><h1>${title}</h1><p>${desc}</p><p>Score: <b>${score}</b></p><button class="btn" id="again">PLAY AGAIN</button></div>`;
- $('again').onclick=()=>location.reload();
-}
-let last=0;
-function loop(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;if(started&&!paused){move(dt);render()}else if(!started){render()}requestAnimationFrame(loop)}
-requestAnimationFrame(loop);
-$('start').onclick=()=>{started=true;$('overlay').style.display='none';canvas.requestPointerLock?.();say('Find the emergency relay. Stay alert.')};
-canvas.addEventListener('click',()=>{if(started&&!paused){canvas.requestPointerLock?.();shoot()}});
-document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas&&started&&!paused)player.a+=e.movementX*.0025});
-document.addEventListener('keydown',e=>{let k=e.key.toLowerCase();keys[k]=true;if(k==='e')interact();if(k==='r'&&player.ammo<18&&player.reload<=0){player.reload=1.1;say('Reloading...')}if(k==='escape'&&started&&!won&&!dead){paused=!paused;if(paused){$('overlay').style.display='flex';$('overlay').innerHTML='<div class="card"><div class="kicker">PAUSED</div><h1>HOLD POSITION</h1><p>Click resume to continue the mission.</p><button class="btn" id="resume">RESUME</button></div>';$('resume').onclick=()=>{$('overlay').style.display='none';paused=false;canvas.requestPointerLock?.()}}else $('overlay').style.display='none'}});
-document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-document.addEventListener('pointerlockchange',()=>{});
+function drawSprite(obj,type){let dx=obj.x-player.x,dy=obj.y-player.y,d=Math.hypot(dx,dy),a=angleDiff(Math.atan2(dy,dx),player.a);if(Math.abs(a)>FOV*.75||d<.2)return;let sx=W*(.5+a/FOV),idx=clamp(Math.floor(sx/2),0,zbuf.length-1);if(d>zbuf[idx]+.2)return;let size=clamp(H/(d*.95),8,H*1.8),y=H*.5+size*.04;if(type==='enemy'){let hurt=obj.hit>0;ctx.save();ctx.translate(sx,y);ctx.fillStyle='#05090d';ctx.beginPath();ctx.ellipse(0,size*.34,size*.21,size*.07,0,0,7);ctx.fill();let grad=ctx.createLinearGradient(-size*.2,0,size*.2,0);grad.addColorStop(0,hurt?'#4a1b1b':'#17232a');grad.addColorStop(.5,hurt?'#ba5b4b':'#56636a');grad.addColorStop(1,'#10191e');ctx.fillStyle=grad;ctx.fillRect(-size*.17,-size*.12,size*.34,size*.52);ctx.fillStyle='#10171b';ctx.fillRect(-size*.13,-size*.38,size*.26,size*.29);ctx.fillStyle='#c0d4d5';ctx.fillRect(-size*.105,-size*.33,size*.21,size*.045);ctx.fillStyle='#ff433b';ctx.shadowColor='#ff322b';ctx.shadowBlur=9;ctx.fillRect(-size*.07,-size*.31,size*.045,size*.025);ctx.fillRect(size*.025,-size*.31,size*.045,size*.025);ctx.shadowBlur=0;ctx.fillStyle='#182126';ctx.fillRect(-size*.27,size*.02,size*.12,size*.32);ctx.fillRect(size*.15,size*.02,size*.12,size*.32);ctx.fillStyle='#111';ctx.fillRect(size*.02,-size*.05,size*.36,size*.035);ctx.restore();}else{ctx.fillStyle='#63dff5';ctx.shadowColor='#5beaff';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(sx,y-size*.4,Math.max(3,size*.08),0,7);ctx.fill();ctx.shadowBlur=0}}
+function drawObjects(){let objs=[];for(let e of enemies)if(e.alive)objs.push({o:e,t:'enemy',d:dist(player,e)});objs.push({o:relay,t:'relay',d:dist(player,relay)});objs.push({o:exitDoor,t:'relay',d:dist(player,exitDoor)});objs.sort((a,b)=>b.d-a.d);for(let v of objs)drawSprite(v.o,v.t);for(let p of particles){let dx=p.x-player.x,dy=p.y-player.y,d=Math.hypot(dx,dy),a=angleDiff(Math.atan2(dy,dx),player.a);if(Math.abs(a)<FOV/2){let sx=W*(.5+a/FOV),sy=H*.5+H/(d*1.2)*.1;ctx.fillStyle=p.color;ctx.globalAlpha=clamp(p.life*2,0,1);ctx.fillRect(sx,sy,3,3);ctx.globalAlpha=1}}}
+function drawWeapon(){let bob=Math.sin(player.bob)*4,recoil=player.recoil*20;ctx.save();ctx.translate(W*.5,H+8+bob+recoil);let s=Math.min(W/900,H/650);ctx.scale(s,s);let g=ctx.createLinearGradient(-90,0,90,0);g.addColorStop(0,'#10171b');g.addColorStop(.5,'#59636a');g.addColorStop(1,'#11191d');ctx.fillStyle='#11191e';ctx.beginPath();ctx.moveTo(-85,0);ctx.lineTo(-66,-95);ctx.lineTo(55,-110);ctx.lineTo(100,0);ctx.fill();ctx.fillStyle=g;ctx.fillRect(-58,-110,116,100);ctx.fillStyle='#1a2429';ctx.fillRect(-25,-165,125,35);ctx.fillStyle='#65737a';ctx.fillRect(-18,-160,92,5);ctx.fillStyle='#0a1115';ctx.fillRect(38,-120,75,17);ctx.fillStyle='#2c373d';ctx.fillRect(-43,-38,28,60);ctx.fillStyle='#0b1014';ctx.fillRect(-40,-25,22,44);ctx.fillStyle='#8cecff';ctx.globalAlpha=.7;ctx.fillRect(4,-174,22,3);ctx.restore();if(flash>0){ctx.fillStyle='#fff4cf';ctx.globalAlpha=flash*5;ctx.beginPath();ctx.arc(W*.56,H*.75,24+Math.random()*18,0,7);ctx.fill();ctx.globalAlpha=1}}
+function drawMinimap(){let s=5,x=W-130,y=H-132;ctx.save();ctx.globalAlpha=.7;ctx.fillStyle='#02090d';ctx.fillRect(x-7,y-7,MW*s+14,MH*s+14);for(let j=0;j<MH;j++)for(let i=0;i<MW;i++)if(map[j][i]==='1'){ctx.fillStyle='#52636b';ctx.fillRect(x+i*s,y+j*s,s-1,s-1)}ctx.fillStyle='#8cecff';ctx.beginPath();ctx.arc(x+player.x*s,y+player.y*s,3,0,7);ctx.fill();ctx.strokeStyle='#8cecff';ctx.beginPath();ctx.moveTo(x+player.x*s,y+player.y*s);ctx.lineTo(x+(player.x+Math.cos(player.a)*2)*s,y+(player.y+Math.sin(player.a)*2)*s);ctx.stroke();ctx.restore()}
+function update(dt){if(!started||paused||dead||won)return;time+=dt;let speed=(keys.ShiftLeft||keys.ShiftRight)?3.2:2.15,forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),strafe=(keys.KeyD?1:0)-(keys.KeyA?1:0),len=Math.hypot(forward,strafe)||1;forward/=len;strafe/=len;let vx=(Math.cos(player.a)*forward-Math.sin(player.a)*strafe)*speed*dt,vy=(Math.sin(player.a)*forward+Math.cos(player.a)*strafe)*speed*dt;let nx=player.x+vx,ny=player.y+vy;if(!wall(nx+Math.sign(vx)*.18,player.y))player.x=nx;if(!wall(player.x,ny+Math.sign(vy)*.18))player.y=ny;if(forward||strafe)player.bob+=dt*10;player.recoil=Math.max(0,player.recoil-dt*5);flash=Math.max(0,flash-dt);if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}if(damage>0){damage-=dt;$('damage').style.opacity=damage*2}for(let e of enemies){if(!e.alive)continue;e.hit=Math.max(0,e.hit-dt);e.walk+=dt;let d=dist(player,e);if(d<9&&clearRay(e.x,e.y,player.x,player.y)){e.alert=true;if(d>2.2){let a=Math.atan2(player.y-e.y,player.x-e.x),nx=e.x+Math.cos(a)*dt*.5,ny=e.y+Math.sin(a)*dt*.5;if(!wall(nx,ny)){e.x=nx;e.y=ny}}e.fire-=dt;if(e.fire<=0&&d<8){e.fire=1.4+Math.random()*1.5;if(Math.random()<.62){player.hp-=8;damage=.45;shake=5;burst(player.x,player.y,'#ff5248',3);updateHUD();if(player.hp<=0){dead=true;showEnd(false)}}}}}for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;p.vx*=.94;p.vy*=.94}particles=particles.filter(p=>p.life>0);if(phase===1&&dist(player,relay)<1.8)toastT<=0&&toast('PRESS E TO RESTORE THE RELAY');if(phase===2&&dist(player,exitDoor)<1.8)toastT<=0&&toast('PRESS E TO EXTRACT')}
+function render(){ctx.clearRect(0,0,W,H);if(!started){drawWorld();return}drawWorld();drawObjects();drawWeapon();if(phase===1){let a=angleDiff(Math.atan2(relay.y-player.y,relay.x-player.x),player.a);if(Math.abs(a)<FOV/2){ctx.fillStyle='#8cecff';ctx.font='bold 11px system-ui';ctx.fillText('RELAY  [E]',W*(.5+a/FOV)-26,H*.39)}}if(phase===2){let a=angleDiff(Math.atan2(exitDoor.y-player.y,exitDoor.x-player.x),player.a);if(Math.abs(a)<FOV/2){ctx.fillStyle='#f5c66a';ctx.font='bold 11px system-ui';ctx.fillText('EXTRACTION  [E]',W*(.5+a/FOV)-40,H*.39)}}drawMinimap();if(shake>0){shake=Math.max(0,shake-.3);canvas.style.transform='translate('+(Math.random()-.5)*shake+'px,'+(Math.random()-.5)*shake+'px)'}else canvas.style.transform='none'}
+function loop(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);render();requestAnimationFrame(loop)}reset();requestAnimationFrame(loop);
 })();
-</script>
-</body>
-</html>
+</script></body></html>
